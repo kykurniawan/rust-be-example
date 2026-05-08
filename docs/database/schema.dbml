@@ -1,0 +1,71 @@
+Project backend_api {
+  database_type: 'PostgreSQL'
+  Note: 'Backend API Database Schema with soft delete and UUID primary keys'
+}
+
+Table users {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  email varchar(255) [not null, unique]
+  password varchar(255) [not null]
+  email_verified_at timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
+  
+  indexes {
+    email [name: 'idx_users_email']
+    deleted_at [name: 'idx_users_deleted_at']
+    email_verified_at [name: 'idx_users_email_verified']
+  }
+}
+
+Table refresh_tokens {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  token varchar(255) [not null, unique]
+  user_id uuid [not null, ref: > users.id]
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  last_used_at timestamptz [null]
+  revoked_at timestamptz [null]
+  device_info text [null]
+  
+  indexes {
+    token [name: 'idx_refresh_tokens_token']
+    user_id [name: 'idx_refresh_tokens_user_id']
+    expires_at [name: 'idx_refresh_tokens_expires_at']
+  }
+}
+
+Table time_slots {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [not null, ref: > users.id]
+  start_time timestamptz [not null]
+  end_time timestamptz [not null]
+  hourly_rate decimal(10,2) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
+  
+  indexes {
+    user_id [name: 'idx_time_slots_user_id']
+    deleted_at [name: 'idx_time_slots_deleted_at']
+  }
+}
+
+Note "Database Design Guidelines" {
+  '''
+  When designing a database, it's important to consider the following guidelines:
+  
+  1. Use appropriate data types: Choose the appropriate data types for your columns based on the range of values and the operations you need to perform on the data.
+  2. Use normalization: Normalize your database to eliminate data redundancy and improve data integrity.
+  3. Use foreign keys: Use foreign keys to establish relationships between tables and ensure data consistency.
+  4. Use indexes: Use indexes to improve query performance and reduce the amount of data that needs to be scanned.
+  5. Use transactions: Use transactions to ensure data integrity and maintain consistency.
+  6. Use views: Use views to simplify complex queries and provide a more user-friendly interface.
+  7. Use stored procedures: Use stored procedures to encapsulate complex logic and improve performance.
+  8. Use triggers: Use triggers to automate tasks and enforce business rules.
+  9. Use constraints: Use constraints to enforce data integrity and prevent invalid data from being inserted.
+  10. Use backups: Regularly backup your database to protect against data loss.
+  11. Use version control: Use version control to track changes to your database and revert to previous versions if needed.
+  '''
+}
